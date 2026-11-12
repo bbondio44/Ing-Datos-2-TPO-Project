@@ -74,11 +74,25 @@ Si cambiás las claves del `.env` con las bases ya creadas, dejan de coincidir. 
 4. En **Monitoreo IoT → Seguimiento del viaje**, tocá **Elegir envío…** y después **Iniciar viaje**. Avanza solo, unos 20 segundos por punto, y muestra la ubicación con coordenadas. Al llegar, el envío queda ENTREGADO y el contenedor y el sensor quedan libres.
 5. En **Facturación**, tocá **Facturación mensual** para juntar los viajes entregados de cada cliente en una factura, y **Cobro mensual** para cobrarla. Corren solos los días 1 y 10.
 
-Para probar facturación con clientes, proveedores y operadores en distintas situaciones:
+La carga inicial ya incluye clientes, proveedores y operadores en distintas situaciones de
+facturación. Para reponer esos casos en una base anterior se puede ejecutar:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\cargar-datos-facturacion.ps1
 ```
+
+### Dataset de promoción
+
+Las instalaciones nuevas cargan automáticamente los escenarios completos de demostración:
+contenedores disponibles, viajes normales y demorados, estados financieros, reportes compatibles
+entre PostgreSQL y MongoDB, y telemetría relativa a la fecha actual. Para completar o refrescar una
+base que ya existía:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\cargar-datos-promocion.ps1
+```
+
+El comando es reejecutable: no duplica los registros deterministas y renueva las fechas IoT.
 
 ### Lecturas a mano
 

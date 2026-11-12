@@ -94,9 +94,12 @@ if (-not $SoloMongo) {
     Ejecutar "01_schema.cql (keyspace logistica_iot + 5 tablas)" { docker exec $c cqlsh @auth -f /tmp/tp_grupo4/01_schema.cql } "cassandra_01_schema.txt" | Out-Null
     Write-Host "-> 02_datos_prueba.cql (2.772 lecturas en 5 tablas; tarda 1-3 minutos)"
     Ejecutar "02_datos_prueba.cql" { docker exec $c cqlsh @auth --request-timeout=60 -f /tmp/tp_grupo4/02_datos_prueba.cql } "cassandra_02_datos.txt" | Out-Null
+    Ejecutar "04_datos_promocion.ps1 (telemetria con fecha actual)" {
+        & "$aqui/cassandra/04_datos_promocion.ps1" -Cassandra $c -CassandraUser $CassandraUser -CassandraPass $CassandraPass
+    } "cassandra_04_promocion.txt" | Out-Null
     Ejecutar "03_consultas.cql (Q01-Q12)" { docker exec $c cqlsh @auth -f /tmp/tp_grupo4/03_consultas.cql } "cassandra_03_consultas.txt" | Out-Null
     $conteo = Ejecutar "Conteo de control" { docker exec $c cqlsh @auth -e "SELECT COUNT(*) FROM logistica_iot.lecturas_por_sensor_dia;" } $null
-    Write-Host ("   filas en lecturas_por_sensor_dia: " + (($conteo | Where-Object { $_ -match '^\s*\d+\s*$' }) -join '').Trim() + "   (esperado: 2773, incluye la lectura de la prueba Q01)")
+    Write-Host ("   filas en lecturas_por_sensor_dia: " + (($conteo | Where-Object { $_ -match '^\s*\d+\s*$' }) -join '').Trim() + "   (primera carga: 2783; cada refresco IoT agrega 10 lecturas actuales)")
     Write-Host "Salida de las consultas: evidencias\cassandra_03_consultas.txt" -ForegroundColor Green
 }
 
@@ -134,6 +137,7 @@ if (-not $SoloCassandra) {
 
     Ejecutar "01_schema.js (5 colecciones con validador e índices)" { docker exec $m $shell @args_m $MongoDb /tmp/tp_grupo4/01_schema.js } "mongodb_01_schema.txt" | ForEach-Object { Write-Host "   $_" }
     Ejecutar "02_datos_prueba.js (207 documentos)" { docker exec $m $shell @args_m $MongoDb /tmp/tp_grupo4/02_datos_prueba.js } "mongodb_02_datos.txt" | ForEach-Object { Write-Host "   $_" }
+    Ejecutar "04_datos_promocion.js (alertas y reportes actuales)" { docker exec $m $shell @args_m $MongoDb /tmp/tp_grupo4/04_datos_promocion.js } "mongodb_04_promocion.txt" | ForEach-Object { Write-Host "   $_" }
     $res = Ejecutar "03_consultas.js (verificación por requisito)" { docker exec $m $shell @args_m $MongoDb /tmp/tp_grupo4/03_consultas.js } "mongodb_03_consultas.txt"
     $res | Where-Object { $_ -match '^(OK|FALLA|RESUMEN)' } | ForEach-Object {
         if ($_ -match '^FALLA') { Write-Host "   $_" -ForegroundColor Red } elseif ($_ -match '^RESUMEN') { Write-Host "   $_" -ForegroundColor Green } else { Write-Host "   $_" }

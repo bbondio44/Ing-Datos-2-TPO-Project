@@ -1,7 +1,7 @@
 -- Datos para probar facturación a mano: titulares en cada situación posible.
--- Se cargan con scripts/cargar-datos-facturacion.ps1, aparte de la carga inicial: las pruebas
--- automáticas comparan totales del dataset original. Usa las mismas funciones que la aplicación
--- (emitir_factura, registrar_pago, cerrar_cuenta), así respeta todas las reglas contables.
+-- La carga inicial lo ejecuta después de las pruebas de aceptación, que comparan los totales
+-- del dataset chico. También puede ejecutarse solo con scripts/cargar-datos-facturacion.ps1.
+-- Usa las mismas funciones que la aplicación (emitir_factura, registrar_pago, cerrar_cuenta).
 SET search_path = tp_logistica, public;
 
 CREATE FUNCTION pg_temp.cliente(p_n int, p_nombre text, p_cuit text) RETURNS uuid LANGUAGE plpgsql AS $$
